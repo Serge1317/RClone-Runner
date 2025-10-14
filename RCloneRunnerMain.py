@@ -53,7 +53,7 @@ class SyncController:
     def enable_countdown(self):
         self._enabled_countdown = True
 
-    def disalbe_countdown(self):
+    def disable_countdown(self):
         self._enabled_countdown = False
 
 
@@ -135,10 +135,16 @@ class SyncUI:
 
     #label update
     def update_status(self, message):
-        self.label.config(text = message)
+        self.root.after(0, self.label.config(text = message))
 
+    
     #updates field for the outputs
     def append_text(self, text):
+        # Безопасное обновление Text из любого потока
+        self.root.after(0, lambda: self._append_text(text))
+
+    
+    def _append_text(self, text):
         self.text.config(state="normal")
         self.text.insert(tk.END, text)
         self.text.see(tk.END)
@@ -149,6 +155,7 @@ class SyncUI:
         self.disable_buttons()
         self.controller.run_command()
 
+
     def disable_buttons(self):
         self.btn_confirm.config(state="disabled")
         self.btn_cancel.config(state="disabled")
@@ -158,9 +165,10 @@ class SyncUI:
         self.btn_confirm.config(state="normal")
         self.btn_cancel.config(state="normal")
 
+
     # confirm button
     def run_now(self):
-        self.controller.disalbe_countdown()
+        self.controller.disable_countdown()
         self.disable_buttons()
         self.controller.enable_run_command() 
         self.controller.run_command()
@@ -170,7 +178,7 @@ class SyncUI:
     def cancel(self):
         self.disable_buttons()
         self.controller.disable_run_command()
-        self.controller.disalbe_countdown()
+        self.controller.disable_countdown()
         self.label.config(text=f"Отменено пользователем.\n Выполнить комманду: {COMMAND}?")
         self.enable_buttons()
 
